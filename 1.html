@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>化學教學模擬器 基礎版</title>
+<style>
+  body { font-family: "微軟正黑體", sans-serif; background:#f9f9f9; padding: 20px; }
+  h1 { color: #036; }
+  select, button { font-size: 16px; padding: 6px 12px; margin: 10px 5px; }
+  #steps { margin-top: 20px; font-size: 18px; background:#fff; padding:15px; border-radius:8px; min-height:100px; }
+  #result { margin-top: 15px; font-size: 18px; padding: 15px; background:#e0ffe0; border-radius:8px; }
+  #experimentName { margin-top: 10px; font-weight: bold; font-size: 20px; }
+</style>
+</head>
+<body>
+
+<h1>化學教學模擬器 基礎版</h1>
+
+<label for="experimentSelect">選擇實驗：</label>
+<select id="experimentSelect">
+  <option value="">載入中...</option>
+</select>
+
+<button id="startBtn">開始實驗教學</button>
+
+<div id="experimentName"></div>
+<div id="steps"></div>
+<div id="result"></div>
+
+<script>
+  let experiments = [];
+  const experimentSelect = document.getElementById('experimentSelect');
+  const startBtn = document.getElementById('startBtn');
+  const stepsDiv = document.getElementById('steps');
+  const resultDiv = document.getElementById('result');
+  const experimentNameDiv = document.getElementById('experimentName');
+
+  // 讀取外部實驗 JSON
+  fetch('experiments.json')
+    .then(res => res.json())
+    .then(data => {
+      experiments = data;
+      // 載入選項
+      experimentSelect.innerHTML = '<option value="">請選擇實驗</option>';
+      experiments.forEach(exp => {
+        const opt = document.createElement('option');
+        opt.value = exp.id;
+        opt.textContent = exp.name;
+        experimentSelect.appendChild(opt);
+      });
+    })
+    .catch(e => {
+      experimentSelect.innerHTML = '<option value="">無法載入實驗資料</option>';
+      console.error('載入錯誤', e);
+    });
+
+  startBtn.addEventListener('click', () => {
+    const expId = experimentSelect.value;
+    if (!expId) {
+      alert('請先選擇一個實驗');
+      return;
+    }
+    const experiment = experiments.find(e => e.id == expId);
+    if (!experiment) {
+      alert('找不到選擇的實驗');
+      return;
+    }
+    // 顯示實驗名稱
+    experimentNameDiv.textContent = `實驗名稱：${experiment.name}`;
+    resultDiv.textContent = '';
+    // 顯示步驟，一步步呈現
+    stepsDiv.innerHTML = '';
+    let stepIndex = 0;
+
+    function showNextStep() {
+      if (stepIndex < experiment.steps.length) {
+        const step = document.createElement('p');
+        step.textContent = `步驟 ${stepIndex + 1}：${experiment.steps[stepIndex]}`;
+        stepsDiv.appendChild(step);
+        stepIndex++;
+        // 模擬操作間隔 (1.5秒)
+        setTimeout(showNextStep, 1500);
+      } else {
+        // 步驟結束，顯示結果
+        resultDiv.textContent = `實驗結果：${experiment.result}`;
+      }
+    }
+    showNextStep();
+  });
+</script>
+
+</body>
+</html>
